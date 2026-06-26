@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>商品詳細資料</title>
+<link th:href="@{/css/backend-common.css}" rel="stylesheet">
+<style>
+
+	/* 表單大卡片 */
+	.form-card {
+		max-width: 550px;        
+		margin: 12px auto 30px auto; 
+	}
+	
+	/* 表單頂部大標題 */
+	.form-header h3 {
+		margin: 0;
+		font-size: 20px;
+		color: black;
+		border-bottom: 2px solid lightgray; 
+		padding-bottom: 15px;
+		margin-bottom: 25px;    
+	}
+	
+	/* 明細欄位排版 */
+	.detail-group { 
+		display: flex;
+		align-items: center;
+		padding: 12px 0; 
+		border-bottom: 1px solid whitesmoke;
+		font-size: 14px; 
+	}
+	
+	/* 讓最後一個欄位不要有下劃線 */
+	.detail-group:last-child { 
+		border-bottom: none; 
+	}
+	
+	/* 欄位左側固定寬度，確保右側內容對齊一線 */
+	.detail-label { 
+		font-weight: 600; 
+		color: black; 
+		width: 120px; 
+		flex-shrink: 0;
+	}
+	
+	/* 欄位右側數值 */
+	.detail-value { 
+		color: dimgray; 
+	}
+	
+	/* 狀態 */
+	.status-on { color: forestgreen; font-weight: bold; }
+	.status-off { color: crimson; font-weight: bold; }
+	
+	.error-box {
+		color: crimson; 
+		text-align: center; 
+		font-weight: bold;
+		margin: 30px 0;
+		font-size: 15px;
+	}
+	
+	/* 行內樣式回收與按鈕一體化 */
+	.form-inline {
+		display: inline;
+	}
+	
+	.form-actions {
+		display: flex;
+		justify-content: flex-end; /* 按鈕靠右並排 */
+		align-items: center;
+		gap: 12px;
+		margin-top: 30px;
+		border-top: 1px solid lightgray; 
+		padding-top: 20px;
+	}
+	
+	/* 修改按鈕 */
+	.btn-submit {
+		padding: 7px 16px;
+		background-color: dodgerblue; 
+		color: white;                 
+		border: 1px solid dodgerblue;
+		border-radius: 4px;
+		font-size: 13px;
+		font-weight: bold;
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+	
+	.btn-submit:hover {
+		background-color: royalblue;  
+		border-color: royalblue;
+	}
+	
+	/* 返回按鈕 */
+	.btn-back {
+		text-decoration: none;        
+		color: gray;
+		border: 1px solid lightgray;
+		padding: 6px 14px;
+		border-radius: 4px;
+		font-size: 13px;
+		transition: all 0.2s;
+	}
+	
+	.btn-back:hover {
+		background-color: whitesmoke;
+		color: black;
+		border-color: gray;
+	}
+		
+</style>
+</head>
+<body>
+
+	<!-- 上方導覽列 -->
+	<div class="navbar">
+		<a class="navbar-brand" href="#">🏢 後台管理系統</a>
+		<!-- href="#" 連結點選後會留在原地 -->
+		<div class="navbar-nav">
+			<a th:href="@{/supplier/select_page}">供應商管理</a>
+			<a class="active" th:href="@{/product/select_page}">商品管理</a>
+			<a th:href="@{/ap/select_page}">應付帳款</a>
+		</div>
+	</div>
+	
+	<div class="container-fluid">
+		<div class="main-card form-card">
+
+		    <div class="form-header">
+		        <h3>🔍 商品詳細資料</h3>
+			</div>
+		        
+	        <div th:if="${prodVO}">
+	            <div class="detail-group">
+	                <span class="detail-label">商品編號：</span>
+	                <span class="detail-value" th:text="${prodVO.productId}"></span>
+	            </div>
+	            <div class="detail-group">
+	                <span class="detail-label">商品名稱：</span>
+	                <span class="detail-value" th:text="${prodVO.productName}"></span>
+	            </div>
+				<div class="detail-group" style="align-items: flex-start;">
+				    <span class="detail-label" style="padding-top: 5px;">商品圖片：</span>
+				    <span class="detail-value">
+				        <img th:src="@{/upload/{img}(img=${prodVO.productImg})}" 
+				             style="max-width: 100%; max-height: 250px; border-radius: 6px; border: 1px solid lightgray;" alt="商品圖片">
+				    </span>
+				</div>
+				<div class="detail-group" style="align-items: flex-start;">
+					<span class="detail-label" style="padding-top: 2px;">商品描述：</span>
+					<span class="detail-value">
+						<div id="detail-desc-text" th:text="${prodVO.productDesc}" style="display:none;"></div>
+						<div id="detail-desc-formatted"></div>
+					</span>
+				</div>
+	            <div class="detail-group">
+	                <span class="detail-label">商品價格：</span>
+	                <span class="detail-value" th:text="'$' + ${prodVO.productPrice}"></span>
+	            </div>
+	            <div class="detail-group">
+	                <span class="detail-label">剩餘庫存：</span>
+	                <span class="detail-value" th:text="${prodVO.productQty}"></span>
+	            </div>
+	            <div class="detail-group">
+	                <span class="detail-label">已購數量：</span>
+	                <span class="detail-value" th:text="${prodVO.purchasedQty}"></span>
+	            </div>
+	            <div class="detail-group">
+	                <span class="detail-label">使用期限：</span>
+	                <span class="detail-value" th:text="${prodVO.usePeriod} + ' 個月'"></span>
+	            </div>
+	            <div class="detail-group">
+	                <span class="detail-label">所屬廠商：</span>
+	                <span class="detail-value" th:text="${prodVO.splrVO.supplierId} + ' - ' + ${prodVO.splrVO.supplierName}"></span>
+	            </div>
+	            <div class="detail-group">
+	                <span class="detail-label">目前狀態：</span>
+	                <span class="detail-value">
+	                    <span th:if="${prodVO.productStatus}" class="status-on">🟢 已上架</span>
+	                    <span th:if="${!prodVO.productStatus}" class="status-off">🔴 已下架</span>
+	                </span>
+	            </div>
+	        </div>
+	        
+	        <div th:unless="${prodVO}" class="error-box">
+	            ❌ 找不到該商品的詳細資料！
+	        </div>
+	
+	        <div class="form-actions">
+	            <a th:href="@{/product/select_page}" class="btn-back">🔙 返回控制中心</a>
+	            
+	            <form th:if="${prodVO}" th:action="@{/product/getOne_For_Update}" method="post" style="display:inline;">
+	                <input type="hidden" name="productId" th:value="${prodVO.productId}">
+	                <button type="submit" class="btn-submit">✍️ 前往修改</button>
+	            </form>
+	        </div>
+		</div>
+	</div>
+	
+	<script>
+		// 因為是單筆詳細頁，直接用 ID 精準抓取那唯一的欄位
+		const rawEl = document.getElementById('detail-desc-text');
+		const targetDiv = document.getElementById('detail-desc-formatted');
+		
+		if (rawEl && targetDiv) {
+			const rawText = rawEl.innerText.trim();
+			
+			if (rawText.startsWith('{')) {
+				try {
+					const data = JSON.parse(rawText);
+					
+					// 空間足夠用大間距排版
+					targetDiv.innerHTML = `
+						<div style="font-size: 14px; color: #555; text-align: left; line-height: 1.6;">
+							<p style="margin: 6px 0;">📍 <b>地址/集合地點：</b>${data.address || '未填'}</p>	
+							<p style="margin: 6px 0;">🕒 <b>營業/接駁時間：</b>${data.businessHours || '未填'}</p>
+							<p style="margin: 6px 0;">⏳ <b>票券使用期限：</b>${data.expiry || '未填'}</p>
+							<p style="margin: 6px 0; color: gray; font-style: italic;">📝 <b>補充說明：</b>${data.remark || '無'}</p>
+						</div>
+					`;
+				} catch (e) {
+					targetDiv.innerHTML = `<span style="font-size: 14px; color: dimgray;">${rawText}</span>`;
+				}
+			} else {
+				// 舊有純文字資料直接相容秀出
+				targetDiv.innerHTML = `<span style="font-size: 14px; color: dimgray;">${rawText}</span>`;
+			}
+		}
+	</script>
+
+</body>
+</html>
